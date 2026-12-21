@@ -24,9 +24,8 @@ function setResultView(view) {
  * Прочитайте данные формы через FormData и верните обычный объект.
  */
 function readOrderFromForm(formElement) {
-  void formElement;
-
-  return null;
+  const formData = new FormData(formElement);
+  return Object.fromEntries(formData);
 }
 
 /**
@@ -34,8 +33,14 @@ function readOrderFromForm(formElement) {
  * Заполните готовые элементы результата и покажите success-состояние.
  */
 function renderOrder(result) {
-  void result;
-  void formatMoney;
+  subtotalOutput.textContent = formatMoney(result.subtotal);
+  discountOutput.textContent = formatMoney(result.discount);
+  deliveryOutput.textContent =
+    result.delivery === 0 ? "Бесплатно" : formatMoney(result.delivery);
+  totalOutput.textContent = formatMoney(result.total);
+
+  setResultView("success");
+  statusMessage.textContent = `Расчёт готов. Итого ${formatMoney(result.total)}.`;
 }
 
 /** Готовый пример функции отображения ошибочного состояния. */
@@ -50,10 +55,17 @@ function renderOrderError() {
  * Отмените стандартную отправку, прочитайте форму и выполните расчёт.
  */
 function handleOrderSubmit(event) {
-  void event;
-  void calculateOrder;
-  void renderOrder;
-  void renderOrderError;
+  event.preventDefault();
+
+  const order = readOrderFromForm(event.currentTarget);
+  const result = calculateOrder(order);
+
+  if (result === null) {
+    renderOrderError();
+    return;
+  }
+
+  renderOrder(result);
 }
 
 /** Возвращает панель результата в начальное состояние. */
@@ -66,6 +78,5 @@ function handleOrderReset() {
  * ШАГ 4.
  * Подключите обработчики submit и reset к форме.
  */
-void orderForm;
-void handleOrderSubmit;
-void handleOrderReset;
+orderForm.addEventListener("submit", handleOrderSubmit);
+orderForm.addEventListener("reset", handleOrderReset);
